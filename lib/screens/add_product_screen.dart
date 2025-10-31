@@ -18,15 +18,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   String? selectedRating = '5';
   String? selectedCategory = 'Điện tử';
-  
+
   final List<String> ratingOptions = ['1', '2', '3', '4', '5'];
-  final List<String> categoryOptions = [
-    'Highend',
-    'Hàn Quốc',
-    'Trung Quốc',
-    
-  ];
-  
+  final List<String> categoryOptions = ['Highend', 'Hàn Quốc', 'Trung Quốc'];
+
   bool _isSaving = false;
   bool _showImagePreview = false;
 
@@ -53,7 +48,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
           ),
           backgroundColor: Colors.orange,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
         ),
       );
       return;
@@ -69,9 +64,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
         'price': double.parse(priceController.text.trim()),
         'stock': int.parse(stockController.text.trim()),
         'description': descriptionController.text.trim(),
-        'image_url': imageUrlController.text.trim().isEmpty 
-                     ? 'https://placehold.co/600x400/EE4D2D/white?text=No+Image'
-                     : imageUrlController.text.trim(),
+        'image_url': imageUrlController.text.trim().isEmpty
+            ? 'https://placehold.co/600x400/EE4D2D/white?text=No+Image'
+            : imageUrlController.text.trim(),
         'rating': double.parse(selectedRating!),
         'category': selectedCategory,
         'created_at': FieldValue.serverTimestamp(),
@@ -89,7 +84,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             ),
             backgroundColor: Colors.green,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
           ),
         );
         Navigator.pop(context);
@@ -107,7 +102,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             ),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
           ),
         );
       }
@@ -147,10 +142,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               child: SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
+                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
               ),
             ),
         ],
@@ -158,7 +150,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Header với icon
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(24),
@@ -177,24 +168,16 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       color: Colors.white.withOpacity(0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
-                      Icons.add_shopping_cart,
-                      size: 48,
-                      color: Colors.white,
-                    ),
+                    child: const Icon(Icons.add_shopping_cart, size: 48, color: Colors.white),
                   ),
                   const SizedBox(height: 12),
                   const Text(
                     'Thêm sản phẩm mới vào kho',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ],
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.all(20),
               child: Form(
@@ -202,7 +185,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Card Thông tin cơ bản
                     _buildSectionCard(
                       title: 'Thông Tin Cơ Bản',
                       icon: Icons.info_outline,
@@ -225,8 +207,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-
-                    // Card Giá & Kho
                     _buildSectionCard(
                       title: 'Giá & Kho Hàng',
                       icon: Icons.attach_money,
@@ -241,12 +221,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                 icon: Icons.money,
                                 keyboardType: TextInputType.number,
                                 validator: (v) {
-                                  if (v == null || v.isEmpty) {
-                                    return 'Nhập giá';
-                                  }
-                                  if (double.tryParse(v) == null || double.parse(v) <= 0) {
-                                    return 'Giá > 0';
-                                  }
+                                  if (v == null || v.isEmpty) return 'Nhập giá';
+                                  if (double.tryParse(v) == null || double.parse(v) <= 0) return 'Giá > 0';
                                   return null;
                                 },
                               ),
@@ -259,12 +235,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                 icon: Icons.inventory,
                                 keyboardType: TextInputType.number,
                                 validator: (v) {
-                                  if (v == null || v.isEmpty) {
-                                    return 'Nhập SL';
-                                  }
-                                  if (int.tryParse(v) == null || int.parse(v) < 0) {
-                                    return 'SL ≥ 0';
-                                  }
+                                  if (v == null || v.isEmpty) return 'Nhập SL';
+                                  if (int.tryParse(v) == null || int.parse(v) < 0) return 'SL ≥ 0';
                                   return null;
                                 },
                               ),
@@ -274,8 +246,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-
-                    // Card Phân loại
                     _buildSectionCard(
                       title: 'Phân Loại & Đánh Giá',
                       icon: Icons.category,
@@ -297,8 +267,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ],
                     ),
                     const SizedBox(height: 16),
-
-                    // Card Hình ảnh
                     _buildSectionCard(
                       title: 'Hình Ảnh Sản Phẩm',
                       icon: Icons.image,
@@ -310,7 +278,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           icon: Icons.link,
                           keyboardType: TextInputType.url,
                           hintText: 'https://example.com/image.jpg',
-                          validatorText: null,
                         ),
                         const SizedBox(height: 12),
                         ElevatedButton.icon(
@@ -344,10 +311,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                     children: [
                                       Icon(Icons.error_outline, size: 48, color: Colors.grey[400]),
                                       const SizedBox(height: 8),
-                                      Text(
-                                        'Không thể tải hình ảnh',
-                                        style: TextStyle(color: Colors.grey[600]),
-                                      ),
+                                      Text('Không thể tải hình ảnh', style: TextStyle(color: Colors.grey[600])),
                                     ],
                                   ),
                                 ),
@@ -357,8 +321,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ],
                     ),
                     const SizedBox(height: 32),
-
-                    // Nút lưu
                     _buildSaveButton(),
                     const SizedBox(height: 16),
                   ],
@@ -396,14 +358,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   child: Icon(icon, color: color, size: 24),
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.grey[800],
-                  ),
-                ),
+                Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.grey[800])),
               ],
             ),
             const SizedBox(height: 20),
@@ -430,33 +385,17 @@ class _AddProductScreenState extends State<AddProductScreen> {
         labelText: labelText,
         hintText: hintText,
         prefixIcon: Icon(icon, color: Colors.deepOrange),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.deepOrange, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.red, width: 1),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         filled: true,
         fillColor: Colors.grey.shade50,
       ),
       keyboardType: keyboardType,
       maxLines: maxLines,
-      validator: validator ?? (v) {
-        if (validatorText != null && (v == null || v.isEmpty)) {
-          return validatorText;
-        }
-        return null;
-      },
+      validator: validator ??
+          (v) {
+            if (validatorText != null && (v == null || v.isEmpty)) return validatorText;
+            return null;
+          },
     );
   }
 
@@ -472,18 +411,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       decoration: InputDecoration(
         labelText: labelText,
         prefixIcon: Icon(icon, color: Colors.deepOrange),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.deepOrange, width: 2),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         filled: true,
         fillColor: Colors.grey.shade50,
       ),
@@ -508,11 +436,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             const SizedBox(width: 8),
             Text(
               'Đánh giá sản phẩm',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Colors.grey[700],
-              ),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.grey[700]),
             ),
           ],
         ),
@@ -548,11 +472,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.star,
-                        color: isSelected ? Colors.white : Colors.amber,
-                        size: 20,
-                      ),
+                      Icon(Icons.star, color: isSelected ? Colors.white : Colors.amber, size: 20),
                       Text(
                         rating,
                         style: TextStyle(
@@ -576,35 +496,22 @@ class _AddProductScreenState extends State<AddProductScreen> {
     return Container(
       height: 56,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Colors.deepOrange, Colors.orangeAccent],
-        ),
+        gradient: const LinearGradient(colors: [Colors.deepOrange, Colors.orangeAccent]),
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.deepOrange.withOpacity(0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: [BoxShadow(color: Colors.deepOrangeAccent.withOpacity(0.3), blurRadius: 8, offset: Offset(0, 4))],
       ),
       child: ElevatedButton(
         onPressed: _isSaving ? null : _saveProduct,
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         child: _isSaving
             ? const SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
+                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
               )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -613,11 +520,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   SizedBox(width: 8),
                   Text(
                     'LƯU SẢN PHẨM',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 1),
                   ),
                 ],
               ),

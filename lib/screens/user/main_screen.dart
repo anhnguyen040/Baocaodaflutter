@@ -3,9 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 
 
-
-// --- PHẦN 1: WIDGET ĐIỀU HƯỚNG CHÍNH (MAINSCREEN) ---
-
+// ------------------ MAIN SCREEN (Điều hướng chính) ------------------
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -16,13 +14,12 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
 
-  // Danh sách các màn hình con
   final List<Widget> _screens = [
-    const HomeScreen(), // Tab 0: Trang chủ (Hiển thị danh sách sản phẩm)
-    const PlaceholderScreen(title: 'Yêu thích'), // Tab 1
-    const PlaceholderScreen(title: 'Thông báo'), // Tab 2
-    const PlaceholderScreen(title: 'Đơn hàng'), // Tab 3
-    const PlaceholderScreen(title: 'Tài khoản'), // Tab 4
+    const HomeScreen(),
+    const PlaceholderScreen(title: 'Yêu thích'),
+    const PlaceholderScreen(title: 'Thông báo'),
+    const PlaceholderScreen(title: 'Đơn hàng'),
+    const PlaceholderScreen(title: 'Tài khoản'),
   ];
 
   @override
@@ -31,11 +28,7 @@ class _MainScreenState extends State<MainScreen> {
       body: _screens[_currentIndex],
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
+        onTap: (index) => setState(() => _currentIndex = index),
         type: BottomNavigationBarType.fixed,
         selectedItemColor: const Color(0xFFEE4D2D),
         unselectedItemColor: Colors.grey,
@@ -51,70 +44,161 @@ class _MainScreenState extends State<MainScreen> {
   }
 }
 
-// --- PHẦN 2: MÀN HÌNH CHÍNH (HOMESCREEN - DANH SÁCH SẢN PHẨM) ---
 
+
+// ------------------ HOME SCREEN (Trang chủ chính) ------------------
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    const Color deepRose = Color(0xFFEE4D2D);
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Trang chủ'),
-        backgroundColor: const Color(0xFFEE4D2D),
-        automaticallyImplyLeading: false, // Ẩn nút back
+        title: const Row(
+          children: [
+            Icon(Icons.storefront, size: 28),
+            SizedBox(width: 8),
+            Text('VaH', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24)),
+          ],
+        ),
+        backgroundColor: deepRose,
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            onPressed: () {},
+          ),
+          IconButton(
+            icon: const Icon(Icons.shopping_cart_outlined),
+            onPressed: () {},
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance.collection('products').snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Center(child: Text('Lỗi tải dữ liệu: ${snapshot.error}'));
-          }
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(child: Text('Chưa có sản phẩm nào.'));
-          }
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Banner
+            Container(
+              height: 180,
+              margin: const EdgeInsets.all(12),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFFEE4D2D), Color(0xFFF97B52)],
+                ),
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Chào mừng đến VaH',
+                      style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Khám phá bộ sưu tập son môi đẳng cấp',
+                      style: TextStyle(color: Colors.white70, fontSize: 16),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: () {},
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: deepRose,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      child: const Text('Khám phá ngay'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
 
-          final products = snapshot.data!.docs;
+            // Category Row
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: const [
+                  CategoryItem(icon: Icons.favorite, label: 'Best Seller'),
+                  CategoryItem(icon: Icons.new_releases, label: 'Mới nhất'),
+                  CategoryItem(icon: Icons.local_offer, label: 'Khuyến mãi'),
+                  CategoryItem(icon: Icons.stars, label: 'Cao cấp'),
+                ],
+              ),
+            ),
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(8),
-            itemCount: products.length,
-            itemBuilder: (context, index) {
-              final productData = products[index].data() as Map<String, dynamic>;
-              
-              // Lấy dữ liệu an toàn
-              final name = productData['name'] ?? 'Không tên';
-              final price = (productData['price'] as num?)?.toDouble() ?? 0.0;
-              final imageUrl = productData['image_url'] ?? '';
-              final rating = (productData['rating'] as num?)?.toDouble() ?? 0.0;
-              final description = productData['description'] ?? 'Không có mô tả.';
+            // Title
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text(
+                'Sản phẩm nổi bật',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+            ),
 
-              return ProductCard(
-                name: name,
-                price: price,
-                imageUrl: imageUrl,
-                rating: rating,
-                description: description,
-              );
-            },
-          );
-        },
+            // Lưới sản phẩm (Firebase)
+            StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance.collection('products').snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Center(child: Text('Lỗi tải dữ liệu: ${snapshot.error}'));
+                }
+                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                  return const Center(child: Text('Chưa có sản phẩm nào.'));
+                }
+
+                final products = snapshot.data!.docs;
+
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.68,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  itemCount: products.length,
+                  itemBuilder: (context, index) {
+                    final data = products[index].data() as Map<String, dynamic>;
+                    return ProductCard(
+                      name: data['name'] ?? 'Không tên',
+                      price: (data['price'] as num?)?.toDouble() ?? 0.0,
+                      imageUrl: data['image_url'] ?? '',
+                      rating: (data['rating'] as num?)?.toDouble() ?? 0.0,
+                    );
+                  },
+                );
+              },
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
       ),
     );
   }
 }
 
-// --- PHẦN 3: WIDGET HIỂN THỊ THẺ SẢN PHẨM (PRODUCT CARD) ---
 
+
+// ------------------ PRODUCT CARD (Thẻ sản phẩm) ------------------
 class ProductCard extends StatelessWidget {
   final String name;
   final double price;
   final String imageUrl;
   final double rating;
-  final String description;
 
   const ProductCard({
     super.key,
@@ -122,7 +206,6 @@ class ProductCard extends StatelessWidget {
     required this.price,
     required this.imageUrl,
     required this.rating,
-    required this.description,
   });
 
   String _formatCurrency(double amount) {
@@ -132,131 +215,111 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shortUrl = imageUrl.length > 50 ? '${imageUrl.substring(0, 47)}...' : imageUrl;
-    final formattedPrice = _formatCurrency(price);
-    
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      child: InkWell(
-        onTap: () {
-          // TODO: Thêm logic điều hướng đến trang chi tiết sản phẩm
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Xem chi tiết sản phẩm: $name')),
-          );
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 1. Khu vực Hình ảnh (Sử dụng Image.network)
-              Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
+    return GestureDetector(
+      onTap: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Xem chi tiết: $name')),
+        );
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.2),
+              blurRadius: 6,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Ảnh sản phẩm
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              child: Image.network(
+                imageUrl,
+                height: 150,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stack) => Container(
+                  height: 150,
                   color: Colors.grey[200],
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: imageUrl.isNotEmpty
-                    ? Image.network(
-                        imageUrl,
-                        fit: BoxFit.cover,
-                        loadingBuilder: (context, child, loadingProgress) {
-                          if (loadingProgress == null) return child;
-                          return Center(
-                            child: CircularProgressIndicator(
-                              color: const Color(0xFFEE4D2D),
-                              value: loadingProgress.expectedTotalBytes != null
-                                  ? loadingProgress.cumulativeBytesLoaded /
-                                      loadingProgress.expectedTotalBytes!
-                                  : null,
-                            ),
-                          );
-                        },
-                        errorBuilder: (context, error, stackTrace) {
-                          // HIỂN THỊ LỖI VÀ URL ĐỂ GỠ LỖI CÁC VẤN ĐỀ VỀ LINK
-                          print('Image load error: $error for URL: $imageUrl');
-                          return Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.broken_image, color: Colors.red, size: 30),
-                                const SizedBox(height: 4),
-                                Text(
-                                  shortUrl, 
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(fontSize: 8, color: Colors.red),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      )
-                    : const Center(
-                        child: Icon(Icons.image_not_supported, color: Colors.grey, size: 40),
-                      ),
-              ),
-              const SizedBox(width: 16),
-              
-              // 2. Khu vực Thông tin
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    // Rating
-                    Row(
-                      children: [
-                        const Icon(Icons.star, color: Colors.amber, size: 16),
-                        const SizedBox(width: 4),
-                        Text(
-                          rating.toStringAsFixed(1),
-                          style: const TextStyle(fontSize: 14, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    // Price
-                    Text(
-                      '$formattedPrice VNĐ',
-                      style: const TextStyle(
-                        color: Color(0xFFEE4D2D),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    // Description
-                    Text(
-                      description,
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                  child: const Icon(Icons.broken_image, size: 50, color: Colors.grey),
                 ),
               ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(Icons.star, color: Colors.amber, size: 14),
+                      const SizedBox(width: 2),
+                      Text(rating.toStringAsFixed(1),
+                          style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${_formatCurrency(price)} VNĐ',
+                    style: const TextStyle(
+                      color: Color(0xFFEE4D2D),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-// --- PHẦN 4: WIDGET DỰ PHÒNG (PLACEHOLDER) ---
 
+
+// ------------------ CATEGORY ITEM ------------------
+class CategoryItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const CategoryItem({
+    super.key,
+    required this.icon,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        CircleAvatar(
+          radius: 24,
+          backgroundColor: const Color(0xFFFFEBEE),
+          child: Icon(icon, color: const Color(0xFFEE4D2D)),
+        ),
+        const SizedBox(height: 6),
+        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+      ],
+    );
+  }
+}
+
+
+
+// ------------------ PLACEHOLDER SCREEN ------------------
 class PlaceholderScreen extends StatelessWidget {
   final String title;
   const PlaceholderScreen({super.key, required this.title});
@@ -267,7 +330,6 @@ class PlaceholderScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(title),
         backgroundColor: const Color(0xFFEE4D2D),
-        automaticallyImplyLeading: false,
       ),
       body: Center(
         child: Text('Màn hình "$title" đang được phát triển.',

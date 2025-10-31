@@ -1,44 +1,32 @@
 // lib/services/auth_service.dart
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Stream trạng thái người dùng (null nếu chưa đăng nhập)
   Stream<User?> get user {
     return _auth.authStateChanges();
   }
 
-  // Đăng ký bằng Email và Mật khẩu
   Future<String?> registerWithEmail(String email, String password) async {
     try {
-      await _auth.createUserWithEmailAndPassword(email: email, password: password);
-      return null; // Đăng ký thành công
-    } on FirebaseAuthException catch (e) {
-      return e.message; // Trả về thông báo lỗi cụ thể
-    } catch (e) {
-      return e.toString();
-    }
-  }
+      final userCredential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
-  // Đăng nhập bằng Email và Mật khẩu
-  Future<String?> signInWithEmail(String email, String password) async {
-    try {
-      await _auth.signInWithEmailAndPassword(email: email, password: password);
-      return null; // Đăng nhập thành công
-    } on FirebaseAuthException catch (e) {
-      return e.message; // Trả về thông báo lỗi cụ thể
-    } catch (e) {
-      return e.toString();
-    }
-  }
-
-  // Quên mật khẩu (Gửi email reset)
-  Future<String?> sendPasswordResetEmail(String email) async {
-    try {
-      await _auth.sendPasswordResetEmail(email: email);
-      return null; // Gửi thành công
+      final user = userCredential.user;
+      if (user != null) {
+        await _firestore.collection('users').doc(user.uid).set({
+          'email': email,
+          'role': 'user',
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      }
+      return null;
     } on FirebaseAuthException catch (e) {
       return e.message;
     } catch (e) {
@@ -46,7 +34,28 @@ class AuthService {
     }
   }
 
-  // Đăng xuất
+  Future<String?> signInWithEmail(String email, String password) async {
+    try {
+      await _auth.signInWithEmailAndPassword(email: email, password: password);
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return e.message;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
+  Future<String?> sendPasswordResetEmail(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return e.message;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
   Future<void> signOut() async {
     await _auth.signOut();
   }

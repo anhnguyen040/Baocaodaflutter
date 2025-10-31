@@ -1,17 +1,22 @@
+// lib/main.dart
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'firebase_options.dart';
+
+// Import các màn hình
 import 'screens/login/register_screen.dart';
 import 'screens/login/login_screen.dart';
 import 'screens/admin/admin_dashboard.dart';
+import 'screens/admin/admin_home_screen.dart';
+import 'screens/admin/admin_product_screen.dart';
 import 'screens/user/main_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ✅ Quan trọng: thêm dòng này để Firebase Web có config
+  // ✅ Khởi tạo Firebase (bắt buộc cho web)
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
@@ -20,6 +25,8 @@ void main() async {
 }
 
 class VaHApp extends StatelessWidget {
+  const VaHApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -34,19 +41,28 @@ class VaHApp extends StatelessWidget {
         ),
       ),
       home: AuthWrapper(),
-      routes: {
-        '/login': (context) => LoginScreen(),
-        '/admin': (context) => AdminDashboard(),
-        '/user': (context) => MainScreen(),
-        '/register': (context) => RegisterScreen(),
 
+      // ✅ Các route trong toàn bộ app
+      routes: {
+        '/login': (context) => const LoginScreen(),
+        '/register': (context) => const RegisterScreen(),
+
+        // 👇 Thêm route admin mới
+        '/admin': (context) => const AdminDashboard(),
+        '/adminHome': (context) => const AdminHomeScreen(),
+        '/adminProduct': (context) => const AdminProductScreen(),
+
+        // 👇 Route cho user
+        '/user': (context) => const MainScreen(),
       },
     );
   }
 }
 
-/// Tự động chuyển hướng dựa vào role (admin/user)
+/// ✅ Tự động chuyển hướng dựa theo trạng thái đăng nhập & role
 class AuthWrapper extends StatelessWidget {
+  const AuthWrapper({super.key});
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
@@ -54,10 +70,14 @@ class AuthWrapper extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-              body: Center(child: CircularProgressIndicator()));
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
-        if (!snapshot.hasData) return LoginScreen();
 
+        // Nếu chưa đăng nhập -> quay về Login
+        if (!snapshot.hasData) return const LoginScreen();
+
+        // Nếu có user -> kiểm tra role
         return FutureBuilder<DocumentSnapshot>(
           future: FirebaseFirestore.instance
               .collection('users')
@@ -87,14 +107,14 @@ class AuthWrapper extends StatelessWidget {
             final role = snap.data!.get('role');
             print("✅ UID: ${snapshot.data!.uid} | ROLE: $role");
 
+            // ✅ Điều hướng theo quyền
             if (role == 'admin') {
-              return AdminDashboard();
+              return const AdminHomeScreen(); // 👉 Admin vào dashboard
             } else {
-              return MainScreen();
+              return const MainScreen(); // 👉 User vào trang chính
             }
           },
         );
-
       },
     );
   }

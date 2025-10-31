@@ -1,6 +1,7 @@
+// lib/screens/auth/register_screen.dart
+
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../services/auth_service.dart'; // Import AuthService
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -10,121 +11,112 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
-  final nameController = TextEditingController();
+  final AuthService _auth = AuthService();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
+  
   bool _isLoading = false;
 
-  Future<void> _register() async {
-    if (emailController.text.isEmpty ||
-        passwordController.text.isEmpty ||
-        nameController.text.isEmpty) {
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _phoneController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  void _register() async {
+    if (_passwordController.text != _confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vui lòng nhập đầy đủ thông tin')),
+        const SnackBar(content: Text('Mật khẩu xác nhận không khớp.'), backgroundColor: Colors.red),
       );
       return;
     }
 
     setState(() => _isLoading = true);
+    
+    // Gọi hàm đăng ký từ AuthService
+    String? error = await _auth.registerWithEmail(_emailController.text, _passwordController.text);
+    
+    setState(() => _isLoading = false);
 
-    try {
-      // Tạo tài khoản Firebase Auth
-      UserCredential userCredential =
-          await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: emailController.text.trim(),
-        password: passwordController.text.trim(),
-      );
-
-      // Lưu thông tin người dùng vào Firestore
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(userCredential.user!.uid)
-          .set({
-        'email': emailController.text.trim(),
-        'name': nameController.text.trim(),
-        'role': 'user', // mặc định là user
-      });
-
+    if (error == null) {
+      // Đăng ký thành công
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đăng ký thành công!')),
+        const SnackBar(content: Text('Đăng ký thành công! Đang chuyển đến Đăng nhập...'), backgroundColor: Colors.green),
       );
-
-      // Quay lại màn hình đăng nhập
-      Navigator.pop(context);
-    } on FirebaseAuthException catch (e) {
-      String message = 'Đăng ký thất bại';
-      if (e.code == 'email-already-in-use') message = 'Email đã được sử dụng';
-      if (e.code == 'weak-password') message = 'Mật khẩu quá yếu';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-    } finally {
-      setState(() => _isLoading = false);
+      Navigator.pop(context); // Quay lại màn hình đăng nhập
+    } else {
+      // Xảy ra lỗi (Ví dụ: email đã được sử dụng, mật khẩu quá yếu)
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi: $error'), backgroundColor: Colors.red),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    const Color deepRose = Color(0xFFC2185B);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Đăng ký tài khoản'),
-        centerTitle: true,
-        backgroundColor: const Color(0xFFEE4D2D),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Center(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                TextField(
-                  controller: nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Họ và tên',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                TextField(
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                TextField(
-                  controller: passwordController,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Mật khẩu',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 30),
-                _isLoading
-                    ? const CircularProgressIndicator()
-                    : SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: _register,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFEE4D2D),
-                            padding: const EdgeInsets.symmetric(vertical: 15),
-                          ),
-                          child: const Text(
-                            'Đăng ký',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-              ],
+      appBar: AppBar(title: const Text('Đăng ký tài khoản')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            _buildInputField(_nameController, 'Họ và Tên', Icons.person_outline, false),
+            const SizedBox(height: 16),
+            _buildInputField(_emailController, 'Email', Icons.email_outlined, false, keyboardType: TextInputType.emailAddress),
+            const SizedBox(height: 16),
+            _buildInputField(_phoneController, 'Số điện thoại', Icons.phone_outlined, false, keyboardType: TextInputType.phone),
+            const SizedBox(height: 16),
+            _buildInputField(_passwordController, 'Mật khẩu', Icons.lock_outline, true),
+            const SizedBox(height: 16),
+            _buildInputField(_confirmPasswordController, 'Xác nhận Mật khẩu', Icons.lock_reset_outlined, true),
+            const SizedBox(height: 30),
+
+            ElevatedButton(
+              onPressed: _isLoading ? null : _register, // Vô hiệu hóa nút khi đang tải
+              style: ElevatedButton.styleFrom(
+                backgroundColor: deepRose,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 50),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              child: _isLoading 
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) 
+                : const Text('Đăng ký'),
             ),
-          ),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildInputField(
+    TextEditingController controller,
+    String label, 
+    IconData icon, 
+    bool obscureText, 
+    {TextInputType keyboardType = TextInputType.text}
+  ) {
+    const Color deepRose = Color(0xFFC2185B);
+    return TextField(
+      controller: controller,
+      obscureText: obscureText,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon, color: deepRose),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        filled: true,
+        fillColor: Colors.grey[100],
       ),
     );
   }

@@ -41,52 +41,46 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAU0arqv1irLBGHTHjfrj-Q4u4SMoqs9CM',
-    appId: '1:719728163369:web:3ad9aac02bbf2269223a38',
-    messagingSenderId: '719728163369',
-    projectId: 'flutter-firebase-4dfbb',
-    authDomain: 'flutter-firebase-4dfbb.firebaseapp.com',
-    databaseURL: 'https://flutter-firebase-4dfbb-default-rtdb.firebaseio.com',
-    storageBucket: 'flutter-firebase-4dfbb.firebasestorage.app',
+    apiKey: 'AIzaSyBdU3SufWGXqIGXUIxW_CH9Ds8Lvkx3Rmk',
+    appId: '1:324200788816:web:d2dfa3995c7f89d5adb255',
+    messagingSenderId: '324200788816',
+    projectId: 'demo7-32832',
+    authDomain: 'demo7-32832.firebaseapp.com',
+    storageBucket: 'demo7-32832.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDXn_wjm_M8VJ4CzIsmhylwjj8oa6JJQTo',
-    appId: '1:719728163369:android:979beb118f38ae12223a38',
-    messagingSenderId: '719728163369',
-    projectId: 'flutter-firebase-4dfbb',
-    databaseURL: 'https://flutter-firebase-4dfbb-default-rtdb.firebaseio.com',
-    storageBucket: 'flutter-firebase-4dfbb.firebasestorage.app',
+    apiKey: 'AIzaSyDwjIa7UJYbLD5VE7MgA4QbktOVwNSMmqc',
+    appId: '1:324200788816:android:f457f54dd5999a95adb255',
+    messagingSenderId: '324200788816',
+    projectId: 'demo7-32832',
+    storageBucket: 'demo7-32832.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAkYCTNDGe_9tmpah86lUKL4kNtSUGGVH8',
-    appId: '1:719728163369:ios:48b8d273c9a43ed8223a38',
-    messagingSenderId: '719728163369',
-    projectId: 'flutter-firebase-4dfbb',
-    databaseURL: 'https://flutter-firebase-4dfbb-default-rtdb.firebaseio.com',
-    storageBucket: 'flutter-firebase-4dfbb.firebasestorage.app',
-    iosBundleId: 'com.example.qlsonvah',
+    apiKey: 'AIzaSyDekuPstRvhY8UhXhLb1aXsVUp3y25rXxo',
+    appId: '1:324200788816:ios:f8015534571b6cc5adb255',
+    messagingSenderId: '324200788816',
+    projectId: 'demo7-32832',
+    storageBucket: 'demo7-32832.firebasestorage.app',
+    iosBundleId: 'com.example.demoNhom7',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyAkYCTNDGe_9tmpah86lUKL4kNtSUGGVH8',
-    appId: '1:719728163369:ios:48b8d273c9a43ed8223a38',
-    messagingSenderId: '719728163369',
-    projectId: 'flutter-firebase-4dfbb',
-    databaseURL: 'https://flutter-firebase-4dfbb-default-rtdb.firebaseio.com',
-    storageBucket: 'flutter-firebase-4dfbb.firebasestorage.app',
-    iosBundleId: 'com.example.qlsonvah',
+    apiKey: 'AIzaSyDekuPstRvhY8UhXhLb1aXsVUp3y25rXxo',
+    appId: '1:324200788816:ios:f8015534571b6cc5adb255',
+    messagingSenderId: '324200788816',
+    projectId: 'demo7-32832',
+    storageBucket: 'demo7-32832.firebasestorage.app',
+    iosBundleId: 'com.example.demoNhom7',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyAU0arqv1irLBGHTHjfrj-Q4u4SMoqs9CM',
-    appId: '1:719728163369:web:c485038e41b65509223a38',
-    messagingSenderId: '719728163369',
-    projectId: 'flutter-firebase-4dfbb',
-    authDomain: 'flutter-firebase-4dfbb.firebaseapp.com',
-    databaseURL: 'https://flutter-firebase-4dfbb-default-rtdb.firebaseio.com',
-    storageBucket: 'flutter-firebase-4dfbb.firebasestorage.app',
+    apiKey: 'AIzaSyBdU3SufWGXqIGXUIxW_CH9Ds8Lvkx3Rmk',
+    appId: '1:324200788816:web:0265c91fee618e82adb255',
+    messagingSenderId: '324200788816',
+    projectId: 'demo7-32832',
+    authDomain: 'demo7-32832.firebaseapp.com',
+    storageBucket: 'demo7-32832.firebasestorage.app',
   );
-
 }
