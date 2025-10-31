@@ -16,7 +16,7 @@ class CartProvider with ChangeNotifier {
   void addItem(Product product) {
     final existingItem = _items.firstWhere(
       (item) => item.product.name == product.name,
-      orElse: () => CartItem(product, 0), 
+      orElse: () => CartItem(product, 0),
     );
 
     if (existingItem.quantity > 0) {
@@ -24,7 +24,7 @@ class CartProvider with ChangeNotifier {
     } else {
       _items.add(CartItem(product, 1));
     }
-    
+
     notifyListeners();
   }
 
