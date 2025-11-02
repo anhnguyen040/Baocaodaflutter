@@ -1,34 +1,24 @@
-// lib/screens/user/search_screen.dart
-
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:intl/intl.dart';
-
-// ĐÃ SỬA IMPORTS: Sử dụng đường dẫn tương đối chính xác (../../)
-import '../../models/product.dart'; 
-import '../../widgets/product_card.dart'; 
-import 'product_detail_screen.dart'; // File nằm ngang hàng trong thư mục user/
+import '../../models/product.dart';
+import '../../widgets/product_card.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  final List<Product> products;
+
+  const SearchScreen({super.key, required this.products});
 
   @override
-  State<SearchScreen> createState() => _SearchScreenState();
+  _SearchScreenState createState() => _SearchScreenState();
 }
 
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _searchController = TextEditingController();
-  
-  List<Product> _allProducts = []; 
   List<Product> _searchResults = [];
-  
   bool _isSearching = false;
-  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _fetchProducts();
     _searchController.addListener(_onSearchChanged);
   }
 
@@ -75,119 +65,44 @@ class _SearchScreenState extends State<SearchScreen> {
     final query = _searchController.text.toLowerCase();
     setState(() {
       _isSearching = query.isNotEmpty;
-      _searchResults = _allProducts
-          .where((product) =>
-              product.name.toLowerCase().contains(query) ||
-              product.category.toLowerCase().contains(query))
-          .toList();
+      if (query.isEmpty) {
+        _searchResults = [];
+      } else {
+        _searchResults = widget.products.where(
+          (product) => product.name.toLowerCase().contains(query),
+        ).toList();
+      }
     });
   }
 
-  void _navigateToDetail(Product product) {
-    if (mounted) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ProductDetailScreen(product: product),
-        ),
-      );
-    }
-  }
-
-  String _formatCurrency(double amount) {
-    final formatter = NumberFormat('#,##0', 'vi_VN');
-    return formatter.format(amount);
-  }
-  
   @override
   Widget build(BuildContext context) {
-    const deepRose = Color(0xFFEB4D4B);
-
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: deepRose,
         title: TextField(
           controller: _searchController,
           autofocus: true,
-          style: const TextStyle(color: Colors.white, fontSize: 18),
-          cursorColor: Colors.white,
-          decoration: InputDecoration(
-            hintText: 'Tìm kiếm tên son, mã màu...',
-            hintStyle: const TextStyle(color: Colors.white70),
+          decoration: const InputDecoration(
+            hintText: 'Tìm kiếm tên son...',
             border: InputBorder.none,
-            suffixIcon: _isSearching
-                ? IconButton(
-                    icon: const Icon(Icons.clear, color: Colors.white),
-                    onPressed: () {
-                      _searchController.clear();
-                      _onSearchChanged();
-                    },
-                  )
-                : null,
           ),
         ),
       ),
-      body: _buildBody(),
-    );
-  }
-
-  Widget _buildBody() {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (!_isSearching) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.search_rounded, size: 80, color: Colors.grey[300]),
-            const SizedBox(height: 16),
-            const Text(
-              'Nhập từ khóa để tìm kiếm sản phẩm.',
-              style: TextStyle(fontSize: 16, color: Colors.grey),
+      body: _searchResults.isEmpty && !_isSearching
+          ? const Center(child: Text('Nhập từ khóa để tìm sản phẩm'))
+          : GridView.builder(
+              padding: const EdgeInsets.all(12),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.68,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+              ),
+              itemCount: _searchResults.length,
+              itemBuilder: (context, index) {
+                return ProductCard(product: _searchResults[index]);
+              },
             ),
-          ],
-        ),
-      );
-    }
-
-    if (_searchResults.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.sentiment_dissatisfied, size: 80, color: Colors.grey[300]),
-            const SizedBox(height: 16),
-            Text(
-              'Không tìm thấy sản phẩm cho "${_searchController.text}".',
-              style: const TextStyle(fontSize: 16, color: Colors.grey),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      );
-    }
-
-    // SỬ DỤNG ProductCard ĐỂ HIỂN THỊ KẾT QUẢ
-    return GridView.builder(
-      padding: const EdgeInsets.all(12),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.68,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: _searchResults.length,
-      itemBuilder: (context, index) {
-        final product = _searchResults[index];
-        
-        // Dùng ProductCard để tái sử dụng giao diện và logic onTap
-        return ProductCard(
-          product: product,
-          onTap: () => _navigateToDetail(product),
-        );
-      },
     );
   }
 }

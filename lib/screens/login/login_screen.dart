@@ -19,7 +19,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final AuthService _auth = AuthService();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  
   bool _isLoading = false;
 
   @override
@@ -65,7 +64,6 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     const Color deepRose = Color(0xFFC2185B);
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: Center(
@@ -80,20 +78,13 @@ class _LoginScreenState extends State<LoginScreen> {
               const Text(
                 'VaH - Lipstick Shop',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: deepRose,
-                ),
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: deepRose),
               ),
               const SizedBox(height: 40),
-
               _buildInputField(_emailController, 'Email', Icons.email_outlined, false),
               const SizedBox(height: 16),
-
               _buildInputField(_passwordController, 'Mật khẩu', Icons.lock_outline, true),
               const SizedBox(height: 8),
-
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
@@ -105,7 +96,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-
               ElevatedButton(
                 onPressed: _isLoading ? null : _signIn,
                 style: ElevatedButton.styleFrom(
@@ -115,12 +105,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
-                child: _isLoading 
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) 
-                  : const Text('Đăng nhập'),
+                child: _isLoading
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                    : const Text('Đăng nhập'),
               ),
               const SizedBox(height: 20),
-
               TextButton(
                 onPressed: () {
                   Navigator.push(context, MaterialPageRoute(builder: (context) => const RegisterScreen()));
@@ -140,12 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildInputField(
-    TextEditingController controller,
-    String label, 
-    IconData icon, 
-    bool obscureText,
-  ) {
+  Widget _buildInputField(TextEditingController controller, String label, IconData icon, bool obscureText) {
     const Color deepRose = Color(0xFFC2185B);
     return TextField(
       controller: controller,
@@ -153,10 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon, color: deepRose),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
         filled: true,
         fillColor: Colors.grey[100],
       ),

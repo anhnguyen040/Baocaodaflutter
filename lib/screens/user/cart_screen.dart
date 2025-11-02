@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/cart_provider.dart';
+import '/models/product.dart';
+import 'order_history_screen.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -14,11 +18,10 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color deepRose = Color(0xFFC2185B);
+    const Color primaryColor = Color(0xFFEE4D2D);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Giỏ hàng của tôi')),
-
       body: Consumer<CartProvider>(
         builder: (context, cart, child) {
           final cartItems = cart.items;
@@ -40,26 +43,22 @@ class CartScreen extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             itemCount: cartItems.length,
             itemBuilder: (context, index) {
-              final item = cartItems[index];
-              return _buildCartItemCard(context, item, deepRose, cart);
+              return _buildCartItemCard(context, cartItems[index], primaryColor, cart);
             },
           );
         },
       ),
-
-      // ✅ SỬA LỖI: Luôn trả về Widget, không được trả null
       bottomNavigationBar: Consumer<CartProvider>(
         builder: (context, cart, child) {
-          if (cart.items.isEmpty) {
-            return const SizedBox.shrink(); // Widget rỗng
-          }
-          return _buildTotalBar(cart.totalPrice, deepRose, context);
+          if (cart.items.isEmpty) return const SizedBox.shrink();
+          return _buildTotalBar(cart.totalPrice, primaryColor, context, cart);
         },
       ),
     );
   }
 
-  Widget _buildCartItemCard(BuildContext context, CartItem item, Color deepRose, CartProvider cart) {
+  Widget _buildCartItemCard(
+      BuildContext context, CartItem item, Color deepRose, CartProvider cart) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 1,
@@ -72,15 +71,20 @@ class CartScreen extends StatelessWidget {
             Container(
               width: 80,
               height: 80,
-              decoration: BoxDecoration(color: Colors.grey[100], borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(8),
+              ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Image.asset(
                   item.product.imageUrl,
                   fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return const Icon(Icons.image_not_supported, size: 40, color: Colors.grey);
-                  },
+                  errorBuilder: (context, error, stackTrace) => const Icon(
+                    Icons.broken_image,
+                    size: 40,
+                    color: Colors.grey,
+                  ),
                 ),
               ),
             ),
@@ -89,10 +93,12 @@ class CartScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item.product.name,
-                      style: const TextStyle(fontWeight: FontWeight.w500),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis),
+                  Text(
+                    item.product.name,
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     _formatCurrency(item.product.price),
@@ -102,7 +108,7 @@ class CartScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _buildQuantityControl(item, deepRose, cart),
+                      _buildQuantityControl(item, deepRose, cart, context),
                       IconButton(
                         icon: const Icon(Icons.delete_outline, color: Colors.red),
                         onPressed: () => cart.removeItem(item),
@@ -118,7 +124,8 @@ class CartScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildQuantityControl(CartItem item, Color deepRose, CartProvider cart) {
+  Widget _buildQuantityControl(
+      CartItem item, Color deepRose, CartProvider cart, BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       decoration: BoxDecoration(
@@ -127,25 +134,30 @@ class CartScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _buildQuantityButton(Icons.remove, deepRose, () => cart.updateQuantity(item, -1)),
+          GestureDetector(
+            onTap: () => cart.updateQuantity(item, -1, context),
+            child: Icon(Icons.remove, size: 20, color: deepRose),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(item.quantity.toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
-          _buildQuantityButton(Icons.add, deepRose, () => cart.updateQuantity(item, 1)),
+          GestureDetector(
+            onTap: item.quantity < item.product.stock
+                ? () => cart.updateQuantity(item, 1, context)
+                : null,
+            child: Icon(
+              Icons.add,
+              size: 20,
+              color: item.quantity < item.product.stock ? deepRose : Colors.grey,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildQuantityButton(IconData icon, Color deepRose, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Icon(icon, size: 20, color: deepRose),
-    );
-  }
-
-  Widget _buildTotalBar(double total, Color deepRose, BuildContext context) {
+  Widget _buildTotalBar(double total, Color deepRose, BuildContext context, CartProvider cart) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -167,7 +179,9 @@ class CartScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ElevatedButton(
-            onPressed: () {},
+            onPressed: () async {
+              await _placeOrder(cart, context);
+            },
             style: ElevatedButton.styleFrom(
               backgroundColor: deepRose,
               foregroundColor: Colors.white,
@@ -179,5 +193,45 @@ class CartScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _placeOrder(CartProvider cart, BuildContext context) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    try {
+      await FirebaseFirestore.instance.collection('orders').add({
+        'userId': user.uid,
+        'items': cart.items
+            .map((item) => {
+                  'productName': item.product.name,
+                  'price': item.product.price,
+                  'quantity': item.quantity,
+                  'image': item.product.imageUrl,
+                })
+            .toList(),
+        'total': cart.totalPrice,
+        'status': 'Chờ xác nhận',
+        'createdAt': Timestamp.now(),
+      });
+
+      cart.clearCart();
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Đặt hàng thành công!')),
+        );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const OrderHistoryScreen()),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Lỗi khi đặt hàng: $e')),
+        );
+      }
+    }
   }
 }
