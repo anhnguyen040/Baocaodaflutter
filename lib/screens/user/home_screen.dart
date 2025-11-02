@@ -1,7 +1,7 @@
+import 'package:demo_nhom7/screens/user/search_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/product.dart';
-import '../user/product_detail_screen.dart'; 
 import '../../widgets/product_card.dart'; // Import ProductCard
 
 class HomeScreen extends StatefulWidget {
