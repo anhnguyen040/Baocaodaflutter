@@ -1,20 +1,17 @@
-// lib/models/product.dart
-
 import 'package:flutter/material.dart';
 
 class Product {
-  // ĐÃ SỬA: Thêm các trường dữ liệu mà cả Admin và User sử dụng
   final String id;
   final String name;
-  final String imageUrl; // Đổi tên từ 'image' thành 'imageUrl' (nếu cần)
+  final String imageUrl;
   final double price;
   final String description;
-  final int stock;      // Cần cho Admin
-  final String category; // Cần cho Admin
+  final int stock;
+  final String category;
   final double rating;
   final int sold;
+  final Color color;
 
-  // Constructor đã cập nhật
   Product({
     required this.id,
     required this.name,
@@ -25,5 +22,6 @@ class Product {
     required this.category,
     required this.rating,
     required this.sold,
-  });
+    Color? color,
+  }) : color = color ?? const Color(0xFFC2185B);
 }
