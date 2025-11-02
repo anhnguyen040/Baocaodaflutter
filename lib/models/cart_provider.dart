@@ -20,7 +20,9 @@ class CartProvider with ChangeNotifier {
     );
 
     if (existingItem.quantity > 0) {
-      existingItem.quantity += 1;
+      if (existingItem.quantity < product.stock) {
+        existingItem.quantity += 1;
+      }
     } else {
       _items.add(CartItem(product, 1));
     }
@@ -28,16 +30,54 @@ class CartProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void updateQuantity(CartItem item, int change) {
+  int get totalItemsCount {
+    return _items.fold(0, (sum, item) => sum + item.quantity);
+  }
+
+  void updateQuantity(CartItem item, int change, BuildContext context) {
     item.quantity += change;
+
     if (item.quantity <= 0) {
-      _items.remove(item);
+      _showRemoveItemDialog(item, context);
+    } else {
+      notifyListeners();
     }
-    notifyListeners();
+  }
+
+  void _showRemoveItemDialog(CartItem item, BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Xác nhận'),
+        content: Text('Bạn có chắc chắn muốn xóa sản phẩm "${item.product.name}" khỏi giỏ hàng không?'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              notifyListeners();
+            },
+            child: const Text('Hủy'),
+          ),
+          TextButton(
+            onPressed: () {
+              _items.remove(item);
+              notifyListeners();
+              Navigator.of(ctx).pop();
+            },
+            child: const Text('Xóa'),
+          ),
+        ],
+      ),
+    );
   }
 
   void removeItem(CartItem item) {
     _items.remove(item);
+    notifyListeners();
+  }
+
+  void clearCart() {
+    _items.clear();
     notifyListeners();
   }
 
