@@ -18,6 +18,7 @@ class AccountScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
+            // Header hiển thị thông tin người dùng
             Container(
               width: double.infinity,
               height: 200,
@@ -27,7 +28,8 @@ class AccountScreen extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+                borderRadius:
+                    BorderRadius.vertical(bottom: Radius.circular(24)),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -56,15 +58,21 @@ class AccountScreen extends StatelessWidget {
                 ],
               ),
             ),
+
             const SizedBox(height: 20),
+
+            // Danh sách các chức năng tài khoản
             Card(
               margin: const EdgeInsets.symmetric(horizontal: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
               elevation: 3,
               child: Column(
                 children: [
+                  // Chỉnh sửa thông tin
                   ListTile(
-                    leading: const Icon(Icons.person_outline, color: Color(0xFFEE4D2D)),
+                    leading: const Icon(Icons.person_outline,
+                        color: Color(0xFFEE4D2D)),
                     title: const Text('Chỉnh sửa thông tin cá nhân'),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                     onTap: () {
@@ -72,27 +80,48 @@ class AccountScreen extends StatelessWidget {
                     },
                   ),
                   const Divider(height: 1),
+
+                  // Đổi mật khẩu
                   ListTile(
-                    leading: const Icon(Icons.lock_outline, color: Color(0xFFEE4D2D)),
+                    leading: const Icon(Icons.lock_outline,
+                        color: Color(0xFFEE4D2D)),
                     title: const Text('Đổi mật khẩu'),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    onTap: () {
+                      Navigator.pushNamed(context, '/changePassword');
+                    },
                   ),
                   const Divider(height: 1),
+
+                  // Lịch sử đơn hàng
                   ListTile(
-                    leading: const Icon(Icons.history, color: Color(0xFFEE4D2D)),
+                    leading:
+                        const Icon(Icons.history, color: Color(0xFFEE4D2D)),
                     title: const Text('Lịch sử đơn hàng'),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    onTap: () {
+                      // TODO: Mở màn hình lịch sử đơn hàng (sẽ làm sau)
+                    },
                   ),
                   const Divider(height: 1),
+
+                  // Trung tâm trợ giúp
                   ListTile(
-                    leading: const Icon(Icons.help_outline, color: Color(0xFFEE4D2D)),
+                    leading:
+                        const Icon(Icons.help_outline, color: Color(0xFFEE4D2D)),
                     title: const Text('Trung tâm trợ giúp'),
                     trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    onTap: () {
+                      // TODO: Mở màn hình hỗ trợ (sẽ thêm sau)
+                    },
                   ),
                 ],
               ),
             ),
+
             const SizedBox(height: 24),
+
+            // Nút đăng xuất
             ElevatedButton.icon(
               onPressed: () => _logout(context),
               icon: const Icon(Icons.logout),
@@ -100,8 +129,10 @@ class AccountScreen extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFEE4D2D),
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30)),
               ),
             ),
           ],

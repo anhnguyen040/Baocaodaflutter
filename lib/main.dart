@@ -1,7 +1,7 @@
 // lib/main.dart
-
+import 'screens/user/change_password_screen.dart';
 import 'models/cart_provider.dart';
-import 'models/wishlist_provider.dart'; 
+import 'models/wishlist_provider.dart';
 import 'models/product.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -12,14 +12,19 @@ import 'firebase_options.dart';
 // Provider
 import 'package:provider/provider.dart';
 
-// Screens
+// Screens - Login & Admin
 import 'screens/login/register_screen.dart';
 import 'screens/login/login_screen.dart';
 import 'screens/admin/admin_dashboard.dart';
 import 'screens/admin/admin_product_screen.dart';
+
+// Screens - User
 import 'screens/user/main_screen.dart';
 import 'screens/user/product_detail_screen.dart';
-import 'screens/user/cart_screen.dart'; // ✅ THÊM IMPORT CART SCREEN
+import 'screens/user/cart_screen.dart';
+import 'screens/user/account_screen.dart';
+import 'screens/user/edit_profile_screen.dart';
+import 'screens/user/change_password_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +34,7 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => CartProvider()),
-        ChangeNotifierProvider(create: (_) => WishlistProvider()), 
+        ChangeNotifierProvider(create: (_) => WishlistProvider()),
       ],
       child: const VaHApp(),
     ),
@@ -40,6 +45,7 @@ class VaHApp extends StatelessWidget {
   const VaHApp({super.key});
 
   @override
+  
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'VaH - Lipstick Shop',
@@ -54,22 +60,28 @@ class VaHApp extends StatelessWidget {
       ),
       home: const AuthWrapper(),
       routes: {
+        // 🔐 Auth routes
         '/login': (context) => const LoginScreen(),
         '/register': (context) => const RegisterScreen(),
 
-        // 👇 Thêm route admin mới
+        // 🧭 Admin routes
         '/admin': (context) => const AdminDashboard(),
         '/adminHome': (context) => const AdminDashboard(),
         '/adminProduct': (context) => const AdminProductScreen(),
+
+        // 👩‍🦰 User routes
         '/user': (context) => const MainScreen(),
+        '/account': (context) => const AccountScreen(),
+        '/editProfile': (context) => const EditProfileScreen(),
+        '/changePassword': (context) => const ChangePasswordScreen(),
+
+
         '/productDetail': (context) {
           final product = ModalRoute.of(context)!.settings.arguments as Product;
           return ProductDetailScreen(product: product);
         },
-        
-        // ✅ FIX ROUTE: Thêm route CartScreen
+
         '/cart': (context) => const CartScreen(),
-        
       },
     );
   }
@@ -83,11 +95,17 @@ class AuthWrapper extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
+        // 🔄 Chờ Firebase xác thực
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
+
+        // ❌ Nếu chưa đăng nhập → về màn hình đăng nhập
         if (!snapshot.hasData) return const LoginScreen();
 
+        // ✅ Nếu đã đăng nhập → kiểm tra vai trò (admin / user)
         return FutureBuilder<DocumentSnapshot>(
           future: FirebaseFirestore.instance
               .collection('users')
@@ -95,20 +113,27 @@ class AuthWrapper extends StatelessWidget {
               .get(),
           builder: (context, snap) {
             if (snap.connectionState == ConnectionState.waiting) {
-              return const Scaffold(body: Center(child: CircularProgressIndicator()));
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
             }
+
             if (!snap.hasData || !snap.data!.exists) {
               return const Scaffold(
-                body: Center(child: Text("Không tìm thấy thông tin người dùng.")),
+                body: Center(
+                    child: Text("Không tìm thấy thông tin người dùng.")),
               );
             }
 
             final role = snap.data!.get('role');
+
+            // 👑 Admin vào dashboard
             if (role == 'admin') {
-              return const AdminDashboard(); // 👉 Admin vào dashboard
-            } else {
-              return const MainScreen();
+              return const AdminDashboard();
             }
+
+            // 👤 Người dùng vào MainScreen
+            return const MainScreen();
           },
         );
       },
