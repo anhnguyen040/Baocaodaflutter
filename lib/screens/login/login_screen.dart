@@ -1,10 +1,12 @@
-// lib/screens/auth/login_screen.dart
-
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart'; // Cần import User
-import '../../../services/auth_service.dart'; // Import AuthService
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../../services/auth_service.dart';
 import 'register_screen.dart'; 
 import 'forgot_password_screen.dart'; 
+import 'package:cloud_firestore/cloud_firestore.dart'; 
+
+// Import AuthWrapper để điều hướng quay lại
+import '../../main.dart'; // Giả sử AuthWrapper nằm trong main.dart
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -27,28 +29,38 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  // ⭐️ HÀM ĐĂNG NHẬP ĐÃ SỬA LỖI ĐIỀU HƯỚNG
   void _signIn() async {
     setState(() => _isLoading = true);
 
-    // Gọi hàm đăng nhập từ AuthService
-    String? error = await _auth.signInWithEmail(_emailController.text, _passwordController.text);
-    
-    setState(() => _isLoading = false);
+    String email = _emailController.text;
+    String password = _passwordController.text;
 
-    if (error == null) {
-      // Đăng nhập thành công, Firebase sẽ tự động điều hướng sang Wrapper/MainScreen
+    // 1. Thực hiện đăng nhập Firebase Auth
+    String? authError = await _auth.signInWithEmail(email, password);
+    
+    setState(() => _isLoading = false); // Tắt loading ngay lập tức
+
+    if (authError == null) {
+      // Đăng nhập thành công
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Đăng nhập thành công!'), backgroundColor: Colors.green),
       );
-      // TẠM THỜI: Chuyển đến màn hình chính (Sau này sẽ dùng StreamBuilder)
-      Navigator.pushReplacementNamed(context, '/'); 
+      
+      // ⭐️ SỬA ĐIỀU HƯỚNG: Xóa màn hình Login và thay thế bằng AuthWrapper.
+      // AuthWrapper sẽ tự động đọc role và điều hướng đến AdminHomeScreen hoặc MainScreen.
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const AuthWrapper()),
+      );
+
     } else {
-      // Xảy ra lỗi (Ví dụ: sai email/mật khẩu)
+      // Xảy ra lỗi Auth (sai mật khẩu/email)
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Lỗi Đăng nhập: $error'), backgroundColor: Colors.red),
+        SnackBar(content: Text('Lỗi Đăng nhập: $authError'), backgroundColor: Colors.red),
       );
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +98,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => /*const*/ ForgotPasswordScreen()));
+                    // Cần đảm bảo route này đã được import và định nghĩa
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => const ForgotPasswordScreen())); 
                   },
                   child: const Text('Quên mật khẩu?', style: TextStyle(color: deepRose)),
                 ),

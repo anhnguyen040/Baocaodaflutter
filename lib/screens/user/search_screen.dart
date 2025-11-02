@@ -52,6 +52,7 @@ class _SearchScreenState extends State<SearchScreen> {
       category: data['category'] ?? '',
       rating: (data['rating'] ?? 0).toDouble(),
       sold: (data['sold'] ?? 0).toInt(),
+      color: data['color'] ?? '#FFFFFF',
     );
   }
 

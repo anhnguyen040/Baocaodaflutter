@@ -9,7 +9,6 @@ import 'firebase_options.dart';
 import 'screens/login/register_screen.dart';
 import 'screens/login/login_screen.dart';
 import 'screens/admin/admin_dashboard.dart';
-import 'screens/admin/admin_home_screen.dart';
 import 'screens/admin/admin_product_screen.dart';
 import 'screens/user/main_screen.dart';
 
@@ -49,7 +48,7 @@ class VaHApp extends StatelessWidget {
 
         // 👇 Thêm route admin mới
         '/admin': (context) => const AdminDashboard(),
-        '/adminHome': (context) => const AdminHomeScreen(),
+        '/adminHome': (context) => const AdminDashboard(),
         '/adminProduct': (context) => const AdminProductScreen(),
 
         // 👇 Route cho user
@@ -109,7 +108,7 @@ class AuthWrapper extends StatelessWidget {
 
             // ✅ Điều hướng theo quyền
             if (role == 'admin') {
-              return const AdminHomeScreen(); // 👉 Admin vào dashboard
+              return const AdminDashboard(); // 👉 Admin vào dashboard
             } else {
               return const MainScreen(); // 👉 User vào trang chính
             }

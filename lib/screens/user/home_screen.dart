@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/product.dart';
-import '../product/product_detail_screen.dart'; // Đảm bảo đúng đường dẫn
+import '../user/product_detail_screen.dart'; 
 import '../../widgets/product_card.dart'; // Import ProductCard
 
 class HomeScreen extends StatefulWidget {
@@ -27,6 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
       category: data['category'] ?? '',
       rating: (data['rating'] ?? 0).toDouble(),
       sold: (data['sold'] ?? 0).toInt(),
+      color: '#FF0000',
     );
   }
 

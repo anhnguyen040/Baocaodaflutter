@@ -3,9 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'login/login_screen.dart';
-import 'user/main_screen.dart';
-import 'admin/admin_dashboard.dart';
+import '../login/login_screen.dart';
+import '../user/main_screen.dart';
+import '../admin/admin_dashboard.dart';
 
 class Wrapper extends StatelessWidget {
   const Wrapper({super.key});

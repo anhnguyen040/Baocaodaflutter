@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-// ĐÃ SỬA: Thay thế 'package:qlsonvah/screens/admin/admin_product_screen.dart' bằng đường dẫn tương đối
-import 'admin_product_screen.dart'; 
-import '../add_product_screen.dart';
-import 'admin_home_screen.dart'; // Giả sử đây là màn hình chi tiết cho tab Tổng quan
+import 'add_product_screen.dart';
+import 'admin_category_screen.dart'; // Sử dụng AdminCategoryScreen bạn đã cung cấp
 import 'admin_order_screen.dart';
+import 'admin_product_screen.dart';
 import 'admin_stats_screen.dart';
 import 'admin_user_screen.dart';
 
@@ -19,14 +18,13 @@ class AdminDashboard extends StatefulWidget {
 class _AdminDashboardState extends State<AdminDashboard>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  // Sửa lỗi: User? là kiểu dữ liệu, không phải getter. Đã được import từ firebase_auth
   final User? currentUser = FirebaseAuth.instance.currentUser;
 
   @override
   void initState() {
     super.initState();
-    // Đảm bảo số lượng tabs khớp với children trong TabBarView (5 tabs)
-    _tabController = TabController(length: 5, vsync: this);
+    // Độ dài 6: Tổng quan, Danh mục, Sản phẩm, Người dùng, Đơn hàng, Thống kê
+    _tabController = TabController(length: 6, vsync: this); 
   }
 
   @override
@@ -37,7 +35,6 @@ class _AdminDashboardState extends State<AdminDashboard>
 
   @override
   Widget build(BuildContext context) {
-    // Sửa lỗi: Cần đảm bảo các Widget Admin con là const nếu chúng là StatelessWidget
     return Scaffold(
       backgroundColor: Colors.grey[100],
       body: CustomScrollView(
@@ -176,8 +173,7 @@ class _AdminDashboardState extends State<AdminDashboard>
                   if (confirm == true) {
                     await FirebaseAuth.instance.signOut();
                     if (context.mounted) {
-                      // Đã có Wrapper, chỉ cần điều hướng về Login
-                      Navigator.pushReplacementNamed(context, '/login'); 
+                      Navigator.pushReplacementNamed(context, '/login');
                     }
                   }
                 },
@@ -202,6 +198,7 @@ class _AdminDashboardState extends State<AdminDashboard>
                 ),
                 tabs: const [
                   Tab(icon: Icon(Icons.dashboard), text: 'Tổng quan'),
+                  Tab(icon: Icon(Icons.category), text: 'Danh mục'), // <--- TAB MỚI
                   Tab(icon: Icon(Icons.inventory_2), text: 'Sản phẩm'),
                   Tab(icon: Icon(Icons.people_alt), text: 'Người dùng'),
                   Tab(icon: Icon(Icons.shopping_cart), text: 'Đơn hàng'),
@@ -217,10 +214,11 @@ class _AdminDashboardState extends State<AdminDashboard>
               controller: _tabController,
               children: [
                 _buildOverviewTab(),
-                const AdminProductScreen(), // Đảm bảo AdminProductScreen là const nếu là StatelessWidget
-                const AdminUserScreen(), // Đảm bảo AdminUserScreen là const nếu là StatelessWidget
-                const AdminOrderScreen(), // Đảm bảo AdminOrderScreen là const nếu là StatelessWidget
-                const AdminStatsScreen(), // Đảm bảo AdminStatsScreen là const nếu là StatelessWidget
+                const AdminCategoryScreen(), // <--- SCREEN MỚI (Index 1)
+                AdminProductScreen(),
+                AdminUserScreen(),
+                AdminOrderScreen(),
+                AdminStatsScreen(),
               ],
             ),
           ),
@@ -231,12 +229,195 @@ class _AdminDashboardState extends State<AdminDashboard>
 
   // Tab tổng quan với các card thống kê nhanh
   Widget _buildOverviewTab() {
-    // Sửa lỗi: Thay vì gọi AdminHomeScreen(), chúng ta dùng Widget _buildOverviewTab này
-    return AdminHomeScreen();
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Thẻ chào mừng
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.blue.shade400, Colors.blue.shade700],
+              ),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.blue.withOpacity(0.3),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Chào mừng trở lại! 👋',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Quản lý cửa hàng của bạn hiệu quả hơn',
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.9),
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Tiêu đề
+          const Text(
+            'Quản lý nhanh',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Grid các chức năng chính (Đã cập nhật chỉ mục điều hướng)
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
+            childAspectRatio: 1.1,
+            children: [
+              _buildFeatureCard(
+                icon: Icons.add_business,
+                title: 'Thêm sản phẩm',
+                subtitle: 'Thêm hàng hóa mới',
+                color: Colors.green,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => AddProductScreen(),
+                  ),
+                ),
+              ),
+              // NEW CARD: Danh mục (Điều hướng đến index 1)
+              _buildFeatureCard(
+                icon: Icons.category,
+                title: 'Danh mục',
+                subtitle: 'Quản lý phân loại',
+                color: Colors.pink,
+                onTap: () => _tabController.animateTo(1),
+              ),
+              // Sản phẩm (Điều hướng đến index 2)
+              _buildFeatureCard(
+                icon: Icons.inventory,
+                title: 'Sản phẩm',
+                subtitle: 'Quản lý kho hàng',
+                color: Colors.orange,
+                onTap: () => _tabController.animateTo(2),
+              ),
+              // Người dùng (Điều hướng đến index 3)
+              _buildFeatureCard(
+                icon: Icons.people,
+                title: 'Người dùng',
+                subtitle: 'Quản lý tài khoản',
+                color: Colors.purple,
+                onTap: () => _tabController.animateTo(3),
+              ),
+              // Đơn hàng (Điều hướng đến index 4)
+              _buildFeatureCard(
+                icon: Icons.receipt_long,
+                title: 'Đơn hàng',
+                subtitle: 'Xử lý đơn hàng',
+                color: Colors.blue,
+                onTap: () => _tabController.animateTo(4),
+              ),
+              // Thống kê (Điều hướng đến index 5)
+              _buildFeatureCard(
+                icon: Icons.analytics,
+                title: 'Thống kê',
+                subtitle: 'Phân tích dữ liệu',
+                color: Colors.teal,
+                onTap: () => _tabController.animateTo(5),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 24),
+
+          // Card thống kê nhanh
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.1),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.trending_up, color: Colors.green.shade600),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Thống kê nhanh',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildStatItem('Sản phẩm', '124', Icons.inventory_2),
+                    _buildStatItem('Danh mục', '15', Icons.category), // Thêm thống kê Danh mục
+                    _buildStatItem('Đơn hàng', '89', Icons.shopping_cart),
+                    _buildStatItem('Người dùng', '456', Icons.people),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _tabController.animateTo(5), // index mới là 5
+                    icon: const Icon(Icons.analytics),
+                    label: const Text('Xem chi tiết'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.redAccent,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
-  // ... (Giữ nguyên các hàm helper _buildFeatureCard và _buildStatItem, _SliverTabBarDelegate)
-  
-  // Các hàm helper được định nghĩa ở đây để tránh lỗi
+
   Widget _buildFeatureCard({
     required IconData icon,
     required String title,
