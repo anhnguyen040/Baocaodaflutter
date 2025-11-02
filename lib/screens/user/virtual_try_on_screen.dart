@@ -82,10 +82,10 @@ class _VirtualTryOnScreenState extends State<VirtualTryOnScreen> {
                     width: 80,
                     height: 30,
                     decoration: BoxDecoration(
-                      color: widget.product.color.withOpacity(0.7),
+                      color: widget.product.colorValue.withOpacity(0.7),
                       borderRadius: BorderRadius.circular(15),
                       boxShadow: [
-                        BoxShadow(color: widget.product.color.withOpacity(0.5), blurRadius: 10),
+                        BoxShadow(color: widget.product.colorValue.withOpacity(0.5), blurRadius: 10),
                       ],
                     ),
                   ),
@@ -117,7 +117,7 @@ class _VirtualTryOnScreenState extends State<VirtualTryOnScreen> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: widget.product.color,
+                          color: widget.product.colorValue,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 3),
                         ),
