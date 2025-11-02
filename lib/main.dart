@@ -15,7 +15,7 @@ import 'package:provider/provider.dart';
 // Screens
 import 'screens/login/register_screen.dart';
 import 'screens/login/login_screen.dart';
-import 'screens/admin/admin_home_screen.dart';
+import 'screens/admin/admin_dashboard.dart';
 import 'screens/admin/admin_product_screen.dart';
 import 'screens/user/main_screen.dart';
 import 'screens/user/product_detail_screen.dart';
@@ -56,7 +56,10 @@ class VaHApp extends StatelessWidget {
       routes: {
         '/login': (context) => const LoginScreen(),
         '/register': (context) => const RegisterScreen(),
-        '/admin': (context) => const AdminHomeScreen(),
+
+        // 👇 Thêm route admin mới
+        '/admin': (context) => const AdminDashboard(),
+        '/adminHome': (context) => const AdminDashboard(),
         '/adminProduct': (context) => const AdminProductScreen(),
         '/user': (context) => const MainScreen(),
         '/productDetail': (context) {
@@ -102,7 +105,7 @@ class AuthWrapper extends StatelessWidget {
 
             final role = snap.data!.get('role');
             if (role == 'admin') {
-              return const AdminHomeScreen();
+              return const AdminDashboard(); // 👉 Admin vào dashboard
             } else {
               return const MainScreen();
             }

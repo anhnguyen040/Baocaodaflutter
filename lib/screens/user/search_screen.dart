@@ -29,6 +29,38 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
+  // Hàm chuyển đổi DocumentSnapshot thành Product Model (Lặp lại logic từ HomeScreen)
+  Product _productFromSnapshot(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    return Product(
+      id: doc.id,
+      name: data['name'] ?? 'Sản phẩm chưa đặt tên',
+      imageUrl: data['image_url'] ?? data['imageUrl'] ?? '', 
+      price: (data['price'] ?? 0).toDouble(),
+      description: data['description'] ?? '',
+      stock: (data['stock'] ?? 0).toInt(),
+      category: data['category'] ?? '',
+      rating: (data['rating'] ?? 0).toDouble(),
+      sold: (data['sold'] ?? 0).toInt(),
+      color: data['color'] ?? '#FFFFFF',
+    );
+  }
+
+  Future<void> _fetchProducts() async {
+    try {
+      final snapshot = await FirebaseFirestore.instance.collection('products').get();
+      final products = snapshot.docs.map((doc) => _productFromSnapshot(doc)).toList();
+      
+      setState(() {
+        _allProducts = products;
+        _isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('Lỗi tải dữ liệu: $e');
+      setState(() => _isLoading = false);
+    }
+  }
+
   void _onSearchChanged() {
     final query = _searchController.text.toLowerCase();
     setState(() {

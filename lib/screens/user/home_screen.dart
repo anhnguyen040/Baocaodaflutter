@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/product.dart';
-import '../../widgets/product_card.dart';
-import 'search_screen.dart';
+import '../user/product_detail_screen.dart'; 
+import '../../widgets/product_card.dart'; // Import ProductCard
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -24,6 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
       category: data['category'] ?? '',
       rating: (data['rating'] ?? 0).toDouble(),
       sold: (data['sold'] ?? 0).toInt(),
+      color: '#FF0000',
     );
   }
 
