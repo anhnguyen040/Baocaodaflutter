@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../models/cart_provider.dart';
-//import '/models/product.dart';
 import 'order_history_screen.dart';
 
 class CartScreen extends StatelessWidget {
@@ -11,9 +10,10 @@ class CartScreen extends StatelessWidget {
 
   String _formatCurrency(double price) {
     return price.toStringAsFixed(0).replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]}.',
-    ) + 'đ';
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]}.',
+        ) +
+        'đ';
   }
 
   @override
@@ -77,15 +77,7 @@ class CartScreen extends StatelessWidget {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image.asset(
-                  item.product.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
-                    Icons.broken_image,
-                    size: 40,
-                    color: Colors.grey,
-                  ),
-                ),
+                child: _buildProductImage(item.product.imageUrl),
               ),
             ),
             const SizedBox(width: 12),
@@ -122,6 +114,25 @@ class CartScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildProductImage(String imageUrl) {
+    if (imageUrl.startsWith('http')) {
+      return FadeInImage.assetNetwork(
+        placeholder: 'assets/images/placeholder.png',
+        image: imageUrl,
+        fit: BoxFit.cover,
+        imageErrorBuilder: (context, error, stackTrace) =>
+            const Icon(Icons.broken_image, size: 40, color: Colors.grey),
+      );
+    } else {
+      return Image.asset(
+        imageUrl,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) =>
+            const Icon(Icons.broken_image, size: 40, color: Colors.grey),
+      );
+    }
   }
 
   Widget _buildQuantityControl(
@@ -207,7 +218,7 @@ class CartScreen extends StatelessWidget {
                   'productName': item.product.name,
                   'price': item.product.price,
                   'quantity': item.quantity,
-                  'image': item.product.imageUrl,
+                  'picture': item.product.imageUrl, // ✅ dùng đúng key Firestore
                 })
             .toList(),
         'total': cart.totalPrice,

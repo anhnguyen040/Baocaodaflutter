@@ -2,7 +2,7 @@ import 'package:demo_nhom7/screens/user/search_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/product.dart';
-import '../../widgets/product_card.dart'; // Import ProductCard
+import '../../widgets/product_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);

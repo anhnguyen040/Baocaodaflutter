@@ -15,7 +15,7 @@ class CartProvider with ChangeNotifier {
 
   void addItem(Product product) {
     final existingItem = _items.firstWhere(
-      (item) => item.product.name == product.name,
+      (item) => item.product.id == product.id,
       orElse: () => CartItem(product, 0),
     );
 
@@ -40,6 +40,9 @@ class CartProvider with ChangeNotifier {
     if (item.quantity <= 0) {
       _showRemoveItemDialog(item, context);
     } else {
+      if (item.quantity > item.product.stock) {
+        item.quantity = item.product.stock;
+      }
       notifyListeners();
     }
   }

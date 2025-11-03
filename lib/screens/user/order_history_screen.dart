@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'order_detail_screen.dart';
 
 class OrderHistoryScreen extends StatelessWidget {
   const OrderHistoryScreen({super.key});
@@ -10,7 +11,7 @@ class OrderHistoryScreen extends StatelessWidget {
     return FirebaseFirestore.instance
         .collection('orders')
         .where('userId', isEqualTo: uid)
-        .orderBy('orderDate', descending: true)
+        .orderBy('createdAt', descending: true)
         .snapshots();
   }
 
@@ -43,9 +44,11 @@ class OrderHistoryScreen extends StatelessWidget {
           return ListView.builder(
             itemCount: orders.length,
             itemBuilder: (context, index) {
-              final orderData = orders[index].data() as Map<String, dynamic>;
-              final orderDate = (orderData['orderDate'] as Timestamp).toDate();
-              final totalAmount = orderData['totalAmount'] ?? 0;
+              final doc = orders[index];
+              final orderData = doc.data() as Map<String, dynamic>;
+
+              final orderDate = (orderData['createdAt'] as Timestamp).toDate();
+              final totalAmount = (orderData['total'] as num).toDouble(); // ✅ tránh lỗi toStringAsFixed
               final status = orderData['status'] ?? 'Chờ xác nhận';
 
               return Card(
@@ -58,7 +61,12 @@ class OrderHistoryScreen extends StatelessWidget {
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios),
                   onTap: () {
-                    // Bạn có thể điều hướng sang chi tiết đơn hàng khi bấm vào
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => OrderDetailScreen(orderId: doc.id),
+                      ),
+                    );
                   },
                 ),
               );
